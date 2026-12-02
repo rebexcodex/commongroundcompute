@@ -323,6 +323,7 @@ footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14p
 .reviewer label { cursor: pointer; }
 .reviewer .sub input { flex: none; }
 .reviewer .sub label { font-weight: 400; }
+.reviewer.optin { background: none; border: 1.5px solid var(--rule); }
 .hp { position: absolute; left: -9999px; }
 .contact-form button[type=submit] { background: var(--accent); color: var(--accent-ink); font-size: 16px; padding: 10px 22px; }
 .contact-form button[type=submit]:hover { text-decoration: underline; }
@@ -728,7 +729,7 @@ footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14p
       <div class="stack">
         <p>Draft v0.1 is open for comment until January 31, 2027. We want to hear from residents, local officials, utilities, people who build and run data centers, and anyone else this touches.</p>
         <p>Official reviewers get the full credit spreadsheet, a structured way to comment on each credit, and credit in the published version. Check the box if you'd like to be one.</p>
-        <p class="note">Prefer email? Write to <a href="mailto:hello@commongroundcompute.org">hello@commongroundcompute.org</a>. We use your details only to reply and to run the review. We won't share them or add you to a mailing list.</p>
+        <p class="note">Prefer email? Write to <a href="mailto:hello@commongroundcompute.org">hello@commongroundcompute.org</a>. We use your details only to reply to you and to run the review. We won't share them, and we won't add you to our newsletter unless you tick the box to join it.</p>
       </div>
       <form class="contact-form" id="contactForm" novalidate>
         <div class="row2">
@@ -757,6 +758,11 @@ footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14p
           <label for="cfReviewer">I'd like to be an official reviewer of the standard</label>
           <span>We'll send you the review materials and timeline.</span>
           <div class="sub"><input type="checkbox" id="cfListName" name="list_name" value="yes"><label for="cfListName">You may list my name and organization as a reviewer in the published version</label></div>
+        </div>
+        <div class="reviewer optin">
+          <input type="checkbox" id="cfNewsletter" name="newsletter" value="yes">
+          <label for="cfNewsletter">Send me the Common Ground Compute newsletter</label>
+          <span>Optional and separate from your comment. Leave it unticked and we'll only email you about your comment and the review. You can unsubscribe at any time.</span>
         </div>
         <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="hidden" name="source" id="cfSource" value="">
