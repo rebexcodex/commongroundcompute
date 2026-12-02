@@ -974,7 +974,10 @@ requestAnimationFrame(() => setTimeout(() => document.getElementById("venn").cla
     }
     var btn = form.querySelector("button[type=submit]");
     btn.disabled = true; status.textContent = "Sending…";
-    fetch(FORM_ENDPOINT, { method: "POST", body: new URLSearchParams(new FormData(form)), headers: { Accept: "application/json" } })
+    var data = new FormData(form);
+    // Until the Inbox sheet has its own newsletter column, also note the opt-in in the message so it isn't lost.
+    if (document.getElementById("cfNewsletter").checked) data.set("message", data.get("message") + "\n\n[Newsletter opt-in: yes]");
+    fetch(FORM_ENDPOINT, { method: "POST", body: new URLSearchParams(data), headers: { Accept: "application/json" } })
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
         form.reset();
