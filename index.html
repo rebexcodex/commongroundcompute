@@ -302,7 +302,8 @@ footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14p
 .navcta { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; text-decoration: none; white-space: nowrap; }
 .navcta:hover { background: var(--accent); color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
 .draftbanner a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
-.contact { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 56px); margin-top: 28px; }
+.contact { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 56px); margin-top: 8px; align-items: start; }
+.contact .subhead { margin: 0 0 10px; }
 .contact-form { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: clamp(18px, 3vw, 28px); display: grid; gap: 16px; }
 .field { display: grid; gap: 6px; }
 .field label, .field .lbl { font-weight: 700; font-size: 15px; }
@@ -724,9 +725,9 @@ footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14p
 <section id="contact">
   <div class="wrap">
     <h2>Contact us</h2>
-    <p class="subhead">Comment on the draft, or help review it</p>
     <div class="contact">
       <div class="stack">
+        <p class="subhead">Comment on the draft, or help review it</p>
         <p>Draft v0.1 is open for comment until January 31, 2027. We want to hear from residents, local officials, utilities, people who build and run data centers, and anyone else this touches.</p>
         <p>Official reviewers get the full credit spreadsheet, a structured way to comment on each credit, and credit in the published version. Check the box if you'd like to be one.</p>
         <p class="note">Prefer email? Write to <a href="mailto:hello@commongroundcompute.org">hello@commongroundcompute.org</a>. We use your details only to reply to you and to run the review. We won't share them, and we won't add you to our newsletter unless you tick the box to join it.</p>
