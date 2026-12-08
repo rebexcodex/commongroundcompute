@@ -322,7 +322,8 @@ footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14p
 .reviewer .sub { grid-column: 2; display: flex; gap: 10px; align-items: start; margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); font-size: 15px; }
 .reviewer:not(:has(#cfReviewer:checked)) .sub, .reviewer:not(:has(#cfReviewer:checked)) .pillar-pick { display: none; }
 .reviewer .pillar-pick { grid-column: 2; margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
-.reviewer .pillar-pick .hint { grid-column: auto; }
+.reviewer .pillar-pick legend { float: left; width: 100%; }
+.reviewer .pillar-pick .hint { grid-column: auto; clear: both; }
 .reviewer .pillar-opt { font-weight: 400; } .reviewer .pillar-opt b { font-weight: 700; }
 .reviewer .pillar-opt span { grid-column: 2; }
 .reviewer label { cursor: pointer; }
