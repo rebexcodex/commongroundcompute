@@ -320,12 +320,29 @@ footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14p
 .reviewer label { font-weight: 700; }
 .reviewer span { grid-column: 2; font-size: 14px; color: var(--muted); }
 .reviewer .sub { grid-column: 2; display: flex; gap: 10px; align-items: start; margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); font-size: 15px; }
-.reviewer:not(:has(#cfReviewer:checked)) .sub { display: none; }
+.reviewer:not(:has(#cfReviewer:checked)) .sub, .reviewer:not(:has(#cfReviewer:checked)) .pillar-pick { display: none; }
+.reviewer .pillar-pick { grid-column: 2; margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+.reviewer .pillar-pick legend { float: left; width: 100%; }
+.reviewer .pillar-pick .hint { grid-column: auto; clear: both; }
+.reviewer .pillar-opt { font-weight: 400; } .reviewer .pillar-opt b { font-weight: 700; }
+.reviewer .pillar-opt span { grid-column: 2; }
 .reviewer label { cursor: pointer; }
 .reviewer .sub input { flex: none; }
 .reviewer .sub label { font-weight: 400; }
 .reviewer.optin { background: none; border: 1.5px solid var(--rule); }
 .hp { position: absolute; left: -9999px; }
+.pillar-pick { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+.pillar-pick legend { font-weight: 700; font-size: 15px; padding: 0; margin-bottom: 2px; }
+.pillar-pick legend .opt { font-weight: 400; color: var(--muted); }
+.pillar-pick .hint { font-size: 14px; color: var(--muted); margin: -2px 0 2px; }
+.pillar-opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.pillar-opt { position: relative; display: grid; align-content: start; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: start; padding: 12px 14px; border: 1.5px solid var(--rule); border-radius: 10px; background: var(--paper); cursor: pointer; }
+.pillar-opt input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--pci); grid-row: span 2; }
+.pillar-opt b { display: flex; align-items: center; gap: 7px; }
+.pillar-opt b::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none; }
+.pillar-opt span { font-size: 14px; color: var(--muted); line-height: 1.35; }
+.pillar-opt:has(input:checked) { border-color: var(--pci); background: var(--pct); }
+.pillar-opt:has(input:focus-visible) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent); }
 .contact-form button[type=submit] { background: var(--accent); color: var(--accent-ink); font-size: 16px; padding: 10px 22px; }
 .contact-form button[type=submit]:hover { text-decoration: underline; }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
@@ -759,6 +776,15 @@ footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14p
           <label for="cfReviewer">I'd like to be an official reviewer of the standard</label>
           <span>We'll send you the review materials and timeline.</span>
           <div class="sub"><input type="checkbox" id="cfListName" name="list_name" value="yes"><label for="cfListName">You may list my name and organization as a reviewer in the published version</label></div>
+          <fieldset class="pillar-pick" id="cfPillars">
+            <legend>Which pillars do you know best, or care most about? <span class="opt">(optional)</span></legend>
+            <p class="hint">Tick all that apply.</p>
+            <div class="pillar-opts">
+              <label class="pillar-opt" style="--pc:var(--people);--pci:var(--people-ink);--pct:var(--people-tint)"><input type="checkbox" name="pillars" value="People"><b>People</b><span>Ownership, local jobs, community voice and who pays for grid upgrades</span></label>
+              <label class="pillar-opt" style="--pc:var(--place);--pci:var(--place-ink);--pct:var(--place-tint)"><input type="checkbox" name="pillars" value="Place"><b>Place</b><span>Clean power, efficiency, water and the local grid</span></label>
+              <label class="pillar-opt" style="--pc:var(--purpose);--pci:var(--purpose-ink);--pct:var(--purpose-tint)"><input type="checkbox" name="pillars" value="Purpose"><b>Purpose</b><span>What the computing is used for, who it serves and how data is protected</span></label>
+            </div>
+          </fieldset>
         </div>
         <div class="reviewer optin">
           <input type="checkbox" id="cfNewsletter" name="newsletter" value="yes">
@@ -958,7 +984,7 @@ requestAnimationFrame(() => setTimeout(() => document.getElementById("venn").cla
   } catch (e) {}
   document.getElementById("cfSource").value = (src || "direct").slice(0, 100);
   var rev = document.getElementById("cfReviewer"), listName = document.getElementById("cfListName");
-  rev.addEventListener("change", function () { if (!rev.checked) listName.checked = false; });
+  rev.addEventListener("change", function () { if (!rev.checked) { listName.checked = false; form.querySelectorAll("input[name=pillars]").forEach(function (c) { c.checked = false; }); } });
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     status.className = "form-status";
