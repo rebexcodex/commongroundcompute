@@ -3,5 +3,6 @@
   "repo_id": "R_kgDOV3kzCQ",
   "category": "Announcements",
   "category_id": "DIC_kwDOV3kzCc4DNTi4",
-  "form_endpoint": "https://script.google.com/macros/s/AKfycbxMy9TB_Pg_28uVQ5id9OYLaD_hBEgQIwP4vDC8unXTC9HtKlqt5sdDd2nqZAgyejgf-w/exec"
+  "form_endpoint": "https://script.google.com/macros/s/AKfycbxMy9TB_Pg_28uVQ5id9OYLaD_hBEgQIwP4vDC8unXTC9HtKlqt5sdDd2nqZAgyejgf-w/exec",
+  "github_comments": false
 }
