@@ -59,8 +59,7 @@
     <div class="cgrid">
       <dl class="facts"><div><dt>Requirement</dt><dd>1 pt: publish design and costs. 2 pts: also publish performance data and contract templates.</dd></div><div><dt>Measured as</dt><dd>Published materials</dd></div><div><dt>How it is checked</dt><dd>Public repository</dd></div><div><dt>Focus area</dt><dd>Common ground, Integration</dd></div></dl>
       <aside class="ask"><h2>Questions we'd like your help with</h2><ul><li>What cost and contract details can developers publish without breaking confidentiality?</li></ul><p class="who">We especially want to hear from: Industry or developer, Local government, Nonprofit or advocacy.</p>
-        <div class="actions"><a class="btn solid" href="#comments">Comment</a><a class="btn" href="https://github.com/rebexcodex/commongroundcompute/issues/new?title=C3%3A%20Open%20playbook&amp;body=%2A%2ACredit%3A%2A%2A%20C3%2C%20Open%20playbook%0A%2A%2AVersion%3A%2A%2A%20Draft%20v0.1%2C%20December%202026%0A%2A%2APage%3A%2A%2A%20https%3A//commongroundcompute.org/rubric/c3/%0A%0A%2A%2AWhat%20should%20change%3F%2A%2A%0A%0A%0A%2A%2ASuggested%20wording%20%28optional%29%2A%2A%0A%0A%0A%2A%2AWhy%3F%2A%2A%0A&amp;labels=rubric">Suggest a change</a></div>
-        <p class="who">No GitHub account? <a href="/?credit=C3#contact">Use the comment form</a>.</p>
+        <div class="actions"><a class="btn solid" href="#add-comment">Comment</a><a class="btn" href="https://github.com/rebexcodex/commongroundcompute/issues/new?title=C3%3A%20Open%20playbook&amp;body=%2A%2ACredit%3A%2A%2A%20C3%2C%20Open%20playbook%0A%2A%2AVersion%3A%2A%2A%20Draft%20v0.1%2C%20December%202026%0A%2A%2APage%3A%2A%2A%20https%3A//commongroundcompute.org/rubric/c3/%0A%0A%2A%2AWhat%20should%20change%3F%2A%2A%0A%0A%0A%2A%2ASuggested%20wording%20%28optional%29%2A%2A%0A%0A%0A%2A%2AWhy%3F%2A%2A%0A&amp;labels=rubric">Suggest a change</a></div>
       </aside>
     </div>
   </div>
@@ -68,8 +67,71 @@
 <section id="comments">
   <div class="wrap comments">
     <h2>Comments on C3</h2>
-    <p class="note">Public, and signed in with GitHub. Status: Draft v0.1.</p>
-    <div class="giscus-wrap"><script>
+    <p class="note">Status: Draft v0.1. Comment with or without a GitHub account.</p>
+    <div class="sitecomments" id="siteComments" data-credit="C3" hidden><h3>What people have said</h3><ol class="clist2"></ol></div>
+    <form class="contact-form cform" id="add-comment" novalidate>
+      <h3>Add a comment</h3>
+      <p class="note">No account needed. We read every comment and use it in the review. Your email is never shown.</p>
+      <div class="row2">
+        <div class="field"><label for="ccName">Name</label><input id="ccName" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="ccEmail">Email</label><input id="ccEmail" name="email" type="email" autocomplete="email" required></div>
+      </div>
+      <div class="field"><label for="ccOrg">Organization <span class="opt">(optional)</span></label><input id="ccOrg" name="organization" autocomplete="organization"></div>
+      <div class="field"><label for="ccMsg">Your comment on C3</label><textarea id="ccMsg" name="message" required></textarea></div>
+      <label class="cpublic"><input type="checkbox" name="show_public" value="yes"><span>You may show my name, organization and comment on this page once you've reviewed it.</span></label>
+      <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="form_type" value="credit_comment"><input type="hidden" name="credit" value="C3"><input type="hidden" name="source" value="rubric-c3">
+      <div class="form-actions"><button type="submit">Send comment</button><p class="form-status" role="status" aria-live="polite"></p></div>
+    </form>
+    <script>
+(function () {
+  var EP = "https://script.google.com/macros/s/AKfycbxMy9TB_Pg_28uVQ5id9OYLaD_hBEgQIwP4vDC8unXTC9HtKlqt5sdDd2nqZAgyejgf-w/exec", CREDIT = "C3";
+  var form = document.getElementById("add-comment"), status = form.querySelector(".form-status");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    status.className = "form-status";
+    if (!form.checkValidity()) {
+      status.textContent = "Please add your name, a valid email and a comment.";
+      status.classList.add("err");
+      var bad = form.querySelector(":invalid"); if (bad) bad.focus();
+      return;
+    }
+    var btn = form.querySelector("button"); btn.disabled = true;
+    status.textContent = "Sending…";
+    fetch(EP, { method: "POST", body: new URLSearchParams(new FormData(form)), headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw new Error(d.error || "failed");
+        form.reset();
+        status.textContent = "Thank you. We've received your comment.";
+        status.classList.add("ok");
+      })
+      .catch(function () {
+        status.textContent = "Sorry, that didn't go through. Please email hello@commongroundcompute.org instead.";
+        status.classList.add("err");
+      })
+      .finally(function () { btn.disabled = false; });
+  });
+  var box = document.getElementById("siteComments"), list = box.querySelector("ol");
+  fetch(EP).then(function (r) { return r.json(); }).then(function (d) {
+    var mine = (d.comments || []).filter(function (x) { return x.credit === CREDIT; });
+    if (!mine.length) return;
+    mine.forEach(function (x) {
+      var li = document.createElement("li"), who = document.createElement("div"), body = document.createElement("p");
+      who.className = "who"; body.className = "body";
+      var b = document.createElement("b"); b.textContent = x.name; who.appendChild(b);
+      if (x.org) who.appendChild(document.createTextNode(", " + x.org));
+      if (x.date) { var t = document.createElement("time"); t.dateTime = x.date; t.textContent = new Date(x.date + "T12:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }); who.appendChild(t); }
+      body.textContent = x.comment;
+      li.appendChild(who); li.appendChild(body); list.appendChild(li);
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+    </script>
+    <details class="ghfold"><summary>Prefer to discuss on GitHub?</summary>
+      <p class="note">Posts there appear right away, with replies, and need a free GitHub account.</p>
+      <div class="giscus-wrap"><script>
 (function () {
   var s = document.createElement("script");
   s.src = "https://giscus.app/client.js";
@@ -84,6 +146,7 @@
   document.currentScript.parentNode.appendChild(s);
 })();
 </script><div class="giscus"></div></div>
+    </details>
   </div>
 </section>
 <section>
@@ -96,7 +159,7 @@
     <p><b>Common Ground Compute</b> · Draft v0.1, December 2026 · by Rebecca Butler and Christina Liebner. Thresholds are a first draft, open for testing and public comment. This is a personal project, created on our own time. It reflects our own perspectives and is not endorsed by our employers.</p>
     <p><b>License.</b> The text, the framework and the scoring method are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The name and logo aren't covered.</p>
     <p><b>Self-assessment only.</b> We are not offering reviews or certification at this time.</p>
-    <p><b>Comments.</b> Comments on this page are public and stored in <a href="https://github.com/rebexcodex/commongroundcompute/discussions">GitHub Discussions</a>. Posting one needs a free GitHub account.</p>
+    <p><b>Comments.</b> Comments sent with the form go to us first, and we show them only with your permission. GitHub comments are public and stored in <a href="https://github.com/rebexcodex/commongroundcompute/discussions">GitHub Discussions</a>.</p>
   </div>
 </footer>
 

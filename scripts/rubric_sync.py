@@ -287,6 +287,22 @@ EXTRA_CSS = """
 .pager a.next { text-align: right; grid-column: 2; }
 .pager a:hover b { text-decoration: underline; }
 .cid a { color: inherit; }
+.sitecomments { margin-top: 24px; }
+.sitecomments h3, .cform h3 { font-size: 20px; }
+.ghfold { margin-top: 28px; }
+.ghfold > summary { cursor: pointer; font-weight: 700; font-size: 16px; text-decoration: underline; text-underline-offset: 3px; }
+.ghfold[open] > summary { margin-bottom: 8px; }
+.clist2 { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.clist2 li { background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--pc); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 6px; }
+.clist2 .who { font-size: 14px; color: var(--muted); }
+.clist2 .who b { color: var(--ink); }
+.clist2 .who time::before { content: " · "; }
+.clist2 .body { white-space: pre-line; }
+.cform { margin-top: 24px; max-width: 760px; }
+.cform .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 560px) { .cform .row2 { grid-template-columns: minmax(0, 1fr); } }
+.cpublic { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; font-size: 15px; }
+.cpublic input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--pci); }
 """
 
 BANNER_AND_NAV = """<div class="draftbanner" role="note">
@@ -371,7 +387,7 @@ def footer(version):
     <p><b>Common Ground Compute</b> · {esc(version)} · by Rebecca Butler and Christina Liebner. Thresholds are a first draft, open for testing and public comment. This is a personal project, created on our own time. It reflects our own perspectives and is not endorsed by our employers.</p>
     <p><b>License.</b> The text, the framework and the scoring method are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The name and logo aren't covered.</p>
     <p><b>Self-assessment only.</b> We are not offering reviews or certification at this time.</p>
-    <p><b>Comments.</b> Comments on this page are public and stored in <a href="https://github.com/{REPO}/discussions">GitHub Discussions</a>. Posting one needs a free GitHub account.</p>
+    <p><b>Comments.</b> Comments sent with the form go to us first, and we show them only with your permission. GitHub comments are public and stored in <a href="https://github.com/{REPO}/discussions">GitHub Discussions</a>.</p>
   </div>
 </footer>
 
@@ -403,6 +419,76 @@ def issue_url(c, version):
 def form_url(c):
     from urllib.parse import quote
     return "/?credit=" + quote(c["id"]) + "#contact"
+
+
+def site_comments_block(cfg, c):
+    """Comments approved in the review tracker, and a comment form that needs no account."""
+    ep = cfg.get("form_endpoint", "")
+    if not ep:
+        return ('<p class="note" style="margin-top:16px">No GitHub account? <a href="' + esc(form_url(c)) +
+                '">Use our comment form</a>.</p>')
+    cid = esc(c["id"])
+    return f"""<div class="sitecomments" id="siteComments" data-credit="{cid}" hidden><h3>What people have said</h3><ol class="clist2"></ol></div>
+    <form class="contact-form cform" id="add-comment" novalidate>
+      <h3>Add a comment</h3>
+      <p class="note">No account needed. We read every comment and use it in the review. Your email is never shown.</p>
+      <div class="row2">
+        <div class="field"><label for="ccName">Name</label><input id="ccName" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="ccEmail">Email</label><input id="ccEmail" name="email" type="email" autocomplete="email" required></div>
+      </div>
+      <div class="field"><label for="ccOrg">Organization <span class="opt">(optional)</span></label><input id="ccOrg" name="organization" autocomplete="organization"></div>
+      <div class="field"><label for="ccMsg">Your comment on {cid}</label><textarea id="ccMsg" name="message" required></textarea></div>
+      <label class="cpublic"><input type="checkbox" name="show_public" value="yes"><span>You may show my name, organization and comment on this page once you've reviewed it.</span></label>
+      <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="form_type" value="credit_comment"><input type="hidden" name="credit" value="{cid}"><input type="hidden" name="source" value="rubric-{esc(slug(c["id"]))}">
+      <div class="form-actions"><button type="submit">Send comment</button><p class="form-status" role="status" aria-live="polite"></p></div>
+    </form>
+    <script>
+(function () {{
+  var EP = {json.dumps(ep)}, CREDIT = {json.dumps(c["id"])};
+  var form = document.getElementById("add-comment"), status = form.querySelector(".form-status");
+  form.addEventListener("submit", function (e) {{
+    e.preventDefault();
+    status.className = "form-status";
+    if (!form.checkValidity()) {{
+      status.textContent = "Please add your name, a valid email and a comment.";
+      status.classList.add("err");
+      var bad = form.querySelector(":invalid"); if (bad) bad.focus();
+      return;
+    }}
+    var btn = form.querySelector("button"); btn.disabled = true;
+    status.textContent = "Sending…";
+    fetch(EP, {{ method: "POST", body: new URLSearchParams(new FormData(form)), headers: {{ Accept: "application/json" }} }})
+      .then(function (r) {{ return r.json(); }})
+      .then(function (d) {{
+        if (!d.ok) throw new Error(d.error || "failed");
+        form.reset();
+        status.textContent = "Thank you. We've received your comment.";
+        status.classList.add("ok");
+      }})
+      .catch(function () {{
+        status.textContent = "Sorry, that didn't go through. Please email hello@commongroundcompute.org instead.";
+        status.classList.add("err");
+      }})
+      .finally(function () {{ btn.disabled = false; }});
+  }});
+  var box = document.getElementById("siteComments"), list = box.querySelector("ol");
+  fetch(EP).then(function (r) {{ return r.json(); }}).then(function (d) {{
+    var mine = (d.comments || []).filter(function (x) {{ return x.credit === CREDIT; }});
+    if (!mine.length) return;
+    mine.forEach(function (x) {{
+      var li = document.createElement("li"), who = document.createElement("div"), body = document.createElement("p");
+      who.className = "who"; body.className = "body";
+      var b = document.createElement("b"); b.textContent = x.name; who.appendChild(b);
+      if (x.org) who.appendChild(document.createTextNode(", " + x.org));
+      if (x.date) {{ var t = document.createElement("time"); t.dateTime = x.date; t.textContent = new Date(x.date + "T12:00:00Z").toLocaleDateString("en-US", {{ year: "numeric", month: "long", day: "numeric" }}); who.appendChild(t); }}
+      body.textContent = x.comment;
+      li.appendChild(who); li.appendChild(body); list.appendChild(li);
+    }});
+    box.hidden = false;
+  }}).catch(function () {{}});
+}})();
+    </script>"""
 
 
 def giscus_block(cfg, term):
@@ -485,8 +571,8 @@ def build_pages(credits, data, cfg):
     <p class="subhead">{esc(version)}. Every prerequisite and credit, with what it asks for and the questions we most want help with.</p>
     <div class="ways3">
       <div><b>Read it</b><p>Pick a pillar below, then open any credit to see its requirement, how it is measured and how it is checked.</p></div>
-      <div><b>Comment</b><p>Each credit has its own comment thread. Comments are public and need a free GitHub account.</p></div>
-      <div><b>No GitHub account?</b><p>Use our <a href="/#contact">comment form</a> instead. We read every message and add it to the review.</p></div>
+      <div><b>Comment</b><p>Each credit has its own comment box. No account needed. We read every comment, and with your permission we show it on the page once we've reviewed it.</p></div>
+      <div><b>Discuss on GitHub</b><p>Prefer a public back-and-forth? Each credit also has a GitHub discussion thread, which needs a free GitHub account.</p></div>
     </div>
     <div class="toc" aria-label="Pillars">{toc}</div>
   </div>
@@ -548,8 +634,7 @@ def build_pages(credits, data, cfg):
     <div class="cgrid">
       <dl class="facts">{facts}</dl>
       <aside class="ask">{ask}
-        <div class="actions"><a class="btn solid" href="#comments">Comment</a><a class="btn" href="{esc(issue_url(c, version))}">Suggest a change</a></div>
-        <p class="who">No GitHub account? <a href="{esc(form_url(c))}">Use the comment form</a>.</p>
+        <div class="actions"><a class="btn solid" href="#add-comment">Comment</a><a class="btn" href="{esc(issue_url(c, version))}">Suggest a change</a></div>
       </aside>
     </div>
   </div>
@@ -557,8 +642,12 @@ def build_pages(credits, data, cfg):
 <section id="comments">
   <div class="wrap comments">
     <h2>Comments on {esc(c["id"])}</h2>
-    <p class="note">Public, and signed in with GitHub. Status: {esc(c["_status"] or version)}.</p>
-    {giscus_block(cfg, "Rubric " + c["id"])}
+    <p class="note">Status: {esc(c["_status"] or version)}. Comment with or without a GitHub account.</p>
+    {site_comments_block(cfg, c)}
+    <details class="ghfold"><summary>Prefer to discuss on GitHub?</summary>
+      <p class="note">Posts there appear right away, with replies, and need a free GitHub account.</p>
+      {giscus_block(cfg, "Rubric " + c["id"])}
+    </details>
   </div>
 </section>
 <section>

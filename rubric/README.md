@@ -38,6 +38,18 @@ column, and anything committed here is public, history included.
 
 ## Comments
 
+Each credit page has two ways to comment:
+
+- **A form, no account needed.** It posts to the review tracker's Apps Script
+  (`form_endpoint` in `rubric/config.json`, the same web app as the homepage
+  form), which adds a row to the "Site comments" tab. A comment appears on the
+  page only if the commenter ticked the permission box and you tick
+  "Approved to show". The page reads approved comments from the same web app
+  (`doGet`), so they show within about five minutes, without a sync. The
+  script is in `apps-script/credit-comments.gs`.
+- **GitHub discussion**, folded under "Prefer to discuss on GitHub?".
+
+
 Comments use [giscus](https://giscus.app), which stores each credit's thread in
 GitHub Discussions, in the "Announcements" category (only maintainers and giscus can start threads there, so each credit keeps one thread). Until `repo_id` and
 `category_id` are filled in `rubric/config.json`, the pages show a placeholder
