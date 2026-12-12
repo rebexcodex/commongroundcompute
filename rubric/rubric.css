@@ -422,3 +422,19 @@ footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14p
 .pager a.next { text-align: right; grid-column: 2; }
 .pager a:hover b { text-decoration: underline; }
 .cid a { color: inherit; }
+.sitecomments { margin-top: 24px; }
+.sitecomments h3, .cform h3 { font-size: 20px; }
+.ghfold { margin-top: 28px; }
+.ghfold > summary { cursor: pointer; font-weight: 700; font-size: 16px; text-decoration: underline; text-underline-offset: 3px; }
+.ghfold[open] > summary { margin-bottom: 8px; }
+.clist2 { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.clist2 li { background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--pc); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 6px; }
+.clist2 .who { font-size: 14px; color: var(--muted); }
+.clist2 .who b { color: var(--ink); }
+.clist2 .who time::before { content: " · "; }
+.clist2 .body { white-space: pre-line; }
+.cform { margin-top: 24px; max-width: 760px; }
+.cform .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 560px) { .cform .row2 { grid-template-columns: minmax(0, 1fr); } }
+.cpublic { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; font-size: 15px; }
+.cpublic input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--pci); }
