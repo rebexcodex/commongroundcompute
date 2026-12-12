@@ -39,7 +39,7 @@ column, and anything committed here is public, history included.
 ## Comments
 
 Comments use [giscus](https://giscus.app), which stores each credit's thread in
-GitHub Discussions, in the "Rubric comments" category. Until `repo_id` and
+GitHub Discussions, in the "Announcements" category (only maintainers and giscus can start threads there, so each credit keeps one thread). Until `repo_id` and
 `category_id` are filled in `rubric/config.json`, the pages show a placeholder
 pointing people to the comment form.
 
