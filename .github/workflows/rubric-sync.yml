@@ -1,0 +1,43 @@
+name: Sync rubric from Google Sheet
+
+# Run by hand from the Actions tab ("Run workflow"). It downloads the Sheet's
+# public export tab as CSV, rebuilds the homepage rubric and the rubric pages,
+# and opens a pull request with the changes. Nothing goes live until the pull
+# request is merged.
+on:
+  workflow_dispatch:
+    inputs:
+      csv_url:
+        description: "CSV link of the Sheet's public export tab (leave blank to use the saved RUBRIC_CSV_URL)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sync from the Sheet
+        env:
+          CSV_URL: ${{ inputs.csv_url || vars.RUBRIC_CSV_URL }}
+        run: |
+          if [ -z "$CSV_URL" ]; then echo "No CSV link given and RUBRIC_CSV_URL is not set."; exit 1; fi
+          python3 scripts/rubric_sync.py --csv "$CSV_URL" | tee sync-report.txt
+      - name: Open a pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: rubric-sync
+          delete-branch: true
+          commit-message: "Sync rubric from Google Sheet"
+          title: "Sync rubric from Google Sheet"
+          body-path: sync-report.txt
+          add-paths: |
+            index.html
+            sitemap.xml
+            rubric/**
