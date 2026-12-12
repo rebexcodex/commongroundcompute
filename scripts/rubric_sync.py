@@ -414,7 +414,7 @@ def giscus_block(cfg, term):
   var s = document.createElement("script");
   s.src = "https://giscus.app/client.js";
   var a = {{ "data-repo": {json.dumps(cfg.get("repo", REPO))}, "data-repo-id": {json.dumps(cfg["repo_id"])},
-    "data-category": {json.dumps(cfg.get("category", "Rubric comments"))}, "data-category-id": {json.dumps(cfg["category_id"])},
+    "data-category": {json.dumps(cfg.get("category", "Announcements"))}, "data-category-id": {json.dumps(cfg["category_id"])},
     "data-mapping": "specific", "data-term": {json.dumps(term)}, "data-strict": "1",
     "data-reactions-enabled": "1", "data-emit-metadata": "0", "data-input-position": "top",
     "data-theme": document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light",
