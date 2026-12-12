@@ -59,7 +59,7 @@
     <div class="cgrid">
       <dl class="facts"><div><dt>Requirement</dt><dd>1 pt per documented strategy (up to 3) that substantially exceeds a credit or addresses an issue the rubric does not cover, described with evidence in the site's published self-assessment.</dd></div><div><dt>Measured as</dt><dd>Documented strategies</dd></div><div><dt>How it is checked</dt><dd>Published self-assessment and evidence</dd></div><div><dt>Builds on</dt><dd>LEED Innovation credit</dd></div><div><dt>Focus area</dt><dd>Common ground, Integration</dd></div></dl>
       <aside class="ask"><h2>Questions we'd like your help with</h2><ul><li>What approaches does this draft miss that deserve credit?</li></ul><p class="who">We especially want to hear from: All reviewer groups.</p>
-        <div class="actions"><a class="btn solid" href="#add-comment">Comment</a><a class="btn" href="https://github.com/rebexcodex/commongroundcompute/issues/new?title=C4%3A%20Innovation&amp;body=%2A%2ACredit%3A%2A%2A%20C4%2C%20Innovation%0A%2A%2AVersion%3A%2A%2A%20Draft%20v0.1%2C%20December%202026%0A%2A%2APage%3A%2A%2A%20https%3A//commongroundcompute.org/rubric/c4/%0A%0A%2A%2AWhat%20should%20change%3F%2A%2A%0A%0A%0A%2A%2ASuggested%20wording%20%28optional%29%2A%2A%0A%0A%0A%2A%2AWhy%3F%2A%2A%0A&amp;labels=rubric">Suggest a change</a></div>
+        <div class="actions"><a class="btn solid" href="#add-comment">Comment</a><a class="btn" href="#add-comment" data-suggest>Suggest a change</a></div>
       </aside>
     </div>
   </div>
@@ -67,7 +67,7 @@
 <section id="comments">
   <div class="wrap comments">
     <h2>Comments on C4</h2>
-    <p class="note">Status: Draft v0.1. Comment with or without a GitHub account.</p>
+    <p class="note">Status: Draft v0.1.</p>
     <div class="sitecomments" id="siteComments" data-credit="C4" hidden><h3>What people have said</h3><ol class="clist2"></ol></div>
     <form class="contact-form cform" id="add-comment" novalidate>
       <h3>Add a comment</h3>
@@ -77,7 +77,8 @@
         <div class="field"><label for="ccEmail">Email</label><input id="ccEmail" name="email" type="email" autocomplete="email" required></div>
       </div>
       <div class="field"><label for="ccOrg">Organization <span class="opt">(optional)</span></label><input id="ccOrg" name="organization" autocomplete="organization"></div>
-      <div class="field"><label for="ccMsg">Your comment on C4</label><textarea id="ccMsg" name="message" required></textarea></div>
+      <div class="field"><label for="ccMsg">Your comment on C4</label><textarea id="ccMsg" name="comment" required></textarea></div>
+      <div class="field"><label for="ccSug">Suggested wording <span class="opt">(optional)</span></label><textarea id="ccSug" name="suggestion" style="min-height:80px" placeholder="If you'd change the requirement or a threshold, how would you word it?"></textarea></div>
       <label class="cpublic"><input type="checkbox" name="show_public" value="yes"><span>You may show my name, organization and comment on this page once you've reviewed it.</span></label>
       <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="hidden" name="form_type" value="credit_comment"><input type="hidden" name="credit" value="C4"><input type="hidden" name="source" value="rubric-c4">
@@ -98,7 +99,11 @@
     }
     var btn = form.querySelector("button"); btn.disabled = true;
     status.textContent = "Sending…";
-    fetch(EP, { method: "POST", body: new URLSearchParams(new FormData(form)), headers: { Accept: "application/json" } })
+    var data = new URLSearchParams(new FormData(form));
+    var msg = data.get("comment"), sug = data.get("suggestion");
+    data.delete("comment"); data.delete("suggestion");
+    data.set("message", sug ? msg + "\n\nSuggested wording: " + sug : msg);
+    fetch(EP, { method: "POST", body: data, headers: { Accept: "application/json" } })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d.ok) throw new Error(d.error || "failed");
@@ -111,6 +116,9 @@
         status.classList.add("err");
       })
       .finally(function () { btn.disabled = false; });
+  });
+  document.querySelectorAll("[data-suggest]").forEach(function (a) {
+    a.addEventListener("click", function () { setTimeout(function () { document.getElementById("ccSug").focus(); }, 300); });
   });
   var box = document.getElementById("siteComments"), list = box.querySelector("ol");
   fetch(EP).then(function (r) { return r.json(); }).then(function (d) {
@@ -129,24 +137,7 @@
   }).catch(function () {});
 })();
     </script>
-    <details class="ghfold"><summary>Prefer to discuss on GitHub?</summary>
-      <p class="note">Posts there appear right away, with replies, and need a free GitHub account.</p>
-      <div class="giscus-wrap"><script>
-(function () {
-  var s = document.createElement("script");
-  s.src = "https://giscus.app/client.js";
-  var a = { "data-repo": "rebexcodex/commongroundcompute", "data-repo-id": "R_kgDOV3kzCQ",
-    "data-category": "Announcements", "data-category-id": "DIC_kwDOV3kzCc4DNTi4",
-    "data-mapping": "specific", "data-term": "Rubric C4", "data-strict": "1",
-    "data-reactions-enabled": "1", "data-emit-metadata": "0", "data-input-position": "top",
-    "data-theme": document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light",
-    "data-lang": "en", "data-loading": "lazy", "crossorigin": "anonymous" };
-  for (var k in a) s.setAttribute(k, a[k]);
-  s.async = true;
-  document.currentScript.parentNode.appendChild(s);
-})();
-</script><div class="giscus"></div></div>
-    </details>
+    
   </div>
 </section>
 <section>
@@ -159,7 +150,7 @@
     <p><b>Common Ground Compute</b> · Draft v0.1, December 2026 · by Rebecca Butler and Christina Liebner. Thresholds are a first draft, open for testing and public comment. This is a personal project, created on our own time. It reflects our own perspectives and is not endorsed by our employers.</p>
     <p><b>License.</b> The text, the framework and the scoring method are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The name and logo aren't covered.</p>
     <p><b>Self-assessment only.</b> We are not offering reviews or certification at this time.</p>
-    <p><b>Comments.</b> Comments sent with the form go to us first, and we show them only with your permission. GitHub comments are public and stored in <a href="https://github.com/rebexcodex/commongroundcompute/discussions">GitHub Discussions</a>.</p>
+    <p><b>Comments.</b> Comments come to us first. We use every one in the review, and we show a comment on the site only with your permission.</p>
   </div>
 </footer>
 

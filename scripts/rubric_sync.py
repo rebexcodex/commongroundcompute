@@ -387,7 +387,7 @@ def footer(version):
     <p><b>Common Ground Compute</b> · {esc(version)} · by Rebecca Butler and Christina Liebner. Thresholds are a first draft, open for testing and public comment. This is a personal project, created on our own time. It reflects our own perspectives and is not endorsed by our employers.</p>
     <p><b>License.</b> The text, the framework and the scoring method are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The name and logo aren't covered.</p>
     <p><b>Self-assessment only.</b> We are not offering reviews or certification at this time.</p>
-    <p><b>Comments.</b> Comments sent with the form go to us first, and we show them only with your permission. GitHub comments are public and stored in <a href="https://github.com/{REPO}/discussions">GitHub Discussions</a>.</p>
+    <p><b>Comments.</b> Comments come to us first. We use every one in the review, and we show a comment on the site only with your permission.</p>
   </div>
 </footer>
 
@@ -437,7 +437,8 @@ def site_comments_block(cfg, c):
         <div class="field"><label for="ccEmail">Email</label><input id="ccEmail" name="email" type="email" autocomplete="email" required></div>
       </div>
       <div class="field"><label for="ccOrg">Organization <span class="opt">(optional)</span></label><input id="ccOrg" name="organization" autocomplete="organization"></div>
-      <div class="field"><label for="ccMsg">Your comment on {cid}</label><textarea id="ccMsg" name="message" required></textarea></div>
+      <div class="field"><label for="ccMsg">Your comment on {cid}</label><textarea id="ccMsg" name="comment" required></textarea></div>
+      <div class="field"><label for="ccSug">Suggested wording <span class="opt">(optional)</span></label><textarea id="ccSug" name="suggestion" style="min-height:80px" placeholder="If you'd change the requirement or a threshold, how would you word it?"></textarea></div>
       <label class="cpublic"><input type="checkbox" name="show_public" value="yes"><span>You may show my name, organization and comment on this page once you've reviewed it.</span></label>
       <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="hidden" name="form_type" value="credit_comment"><input type="hidden" name="credit" value="{cid}"><input type="hidden" name="source" value="rubric-{esc(slug(c["id"]))}">
@@ -458,7 +459,11 @@ def site_comments_block(cfg, c):
     }}
     var btn = form.querySelector("button"); btn.disabled = true;
     status.textContent = "Sending…";
-    fetch(EP, {{ method: "POST", body: new URLSearchParams(new FormData(form)), headers: {{ Accept: "application/json" }} }})
+    var data = new URLSearchParams(new FormData(form));
+    var msg = data.get("comment"), sug = data.get("suggestion");
+    data.delete("comment"); data.delete("suggestion");
+    data.set("message", sug ? msg + "\\n\\nSuggested wording: " + sug : msg);
+    fetch(EP, {{ method: "POST", body: data, headers: {{ Accept: "application/json" }} }})
       .then(function (r) {{ return r.json(); }})
       .then(function (d) {{
         if (!d.ok) throw new Error(d.error || "failed");
@@ -471,6 +476,9 @@ def site_comments_block(cfg, c):
         status.classList.add("err");
       }})
       .finally(function () {{ btn.disabled = false; }});
+  }});
+  document.querySelectorAll("[data-suggest]").forEach(function (a) {{
+    a.addEventListener("click", function () {{ setTimeout(function () {{ document.getElementById("ccSug").focus(); }}, 300); }});
   }});
   var box = document.getElementById("siteComments"), list = box.querySelector("ol");
   fetch(EP).then(function (r) {{ return r.json(); }}).then(function (d) {{
@@ -490,6 +498,13 @@ def site_comments_block(cfg, c):
 }})();
     </script>"""
 
+
+def github_fold(cfg, c):
+    if not cfg.get("github_comments"):
+        return ""
+    return ('<details class="ghfold"><summary>Prefer to discuss on GitHub?</summary>'
+            '<p class="note">Posts there appear right away, with replies, and need a free GitHub account.</p>'
+            + giscus_block(cfg, "Rubric " + c["id"]) + "</details>")
 
 def giscus_block(cfg, term):
     if not (cfg.get("repo_id") and cfg.get("category_id")):
@@ -572,7 +587,7 @@ def build_pages(credits, data, cfg):
     <div class="ways3">
       <div><b>Read it</b><p>Pick a pillar below, then open any credit to see its requirement, how it is measured and how it is checked.</p></div>
       <div><b>Comment</b><p>Each credit has its own comment box. No account needed. We read every comment, and with your permission we show it on the page once we've reviewed it.</p></div>
-      <div><b>Discuss on GitHub</b><p>Prefer a public back-and-forth? Each credit also has a GitHub discussion thread, which needs a free GitHub account.</p></div>
+      <div><b>Suggest a change</b><p>Think a threshold or a word is wrong? Use the same box to suggest new wording. Everything comes to us in one place.</p></div>
     </div>
     <div class="toc" aria-label="Pillars">{toc}</div>
   </div>
@@ -582,7 +597,7 @@ def build_pages(credits, data, cfg):
   <div class="wrap comments">
     <h2>General comments</h2>
     <p class="note">For comments on the rubric as a whole, such as the tiers, the balance rule or anything we missed.</p>
-    {giscus_block(cfg, "Rubric: general comments")}
+    {giscus_block(cfg, "Rubric: general comments") if cfg.get("github_comments") else '<p style="margin-top:14px"><a class="btn solid" href="/#contact">Send us a comment</a></p>'}
   </div>
 </section>
 """
@@ -634,7 +649,7 @@ def build_pages(credits, data, cfg):
     <div class="cgrid">
       <dl class="facts">{facts}</dl>
       <aside class="ask">{ask}
-        <div class="actions"><a class="btn solid" href="#add-comment">Comment</a><a class="btn" href="{esc(issue_url(c, version))}">Suggest a change</a></div>
+        <div class="actions"><a class="btn solid" href="#add-comment">Comment</a><a class="btn" href="#add-comment" data-suggest>Suggest a change</a></div>
       </aside>
     </div>
   </div>
@@ -642,12 +657,9 @@ def build_pages(credits, data, cfg):
 <section id="comments">
   <div class="wrap comments">
     <h2>Comments on {esc(c["id"])}</h2>
-    <p class="note">Status: {esc(c["_status"] or version)}. Comment with or without a GitHub account.</p>
+    <p class="note">Status: {esc(c["_status"] or version)}.</p>
     {site_comments_block(cfg, c)}
-    <details class="ghfold"><summary>Prefer to discuss on GitHub?</summary>
-      <p class="note">Posts there appear right away, with replies, and need a free GitHub account.</p>
-      {giscus_block(cfg, "Rubric " + c["id"])}
-    </details>
+    {github_fold(cfg, c)}
   </div>
 </section>
 <section>
