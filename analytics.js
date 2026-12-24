@@ -10,7 +10,7 @@
 (function () {
   // The project's public token (starts with "phc_"). It is safe to publish.
   // While this is empty, nothing loads and nothing is sent.
-  var TOKEN = "";
+  var TOKEN = "phc_mqt93VU5vFMwzaKhRBjjZyHZMZUpghFUTRmLreAMG5Au";
   // "us" or "eu", matching where the PostHog project is hosted.
   var REGION = "us";
 
