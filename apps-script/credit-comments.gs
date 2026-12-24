@@ -9,20 +9,20 @@
  *      Keep the same deployment so the web app URL doesn't change.
  *
  * Each comment adds a row to the "Feedback log" tab (Source: "Website form",
- * Credit or section: the credit ID) and emails NOTIFY_EMAIL. Name, email,
- * organization and the show-publicly answer go in columns L to P.
+ * Credit or section: the credit ID) and emails NOTIFY_EMAIL.
+ * Columns are found by their header, so you can move, add or delete columns.
+ * Don't rename the headers listed in FORM_HEADERS (text in brackets after a
+ * header is ignored).
  * To show a comment on the site, tick "Approved to show" on its row. It only
  * appears if the commenter also said yes to showing it. The site picks up
  * approved comments within about five minutes. Emails are never shown.
  */
 
-// Comments go to the "Feedback log" tab. Columns A to K are the existing log;
-// the form also fills these extra columns to the right of "Done?".
+// Comments go to the "Feedback log" tab. These are the headers the form fills in;
+// any other column in the tab is left alone.
 var COMMENTS_SHEET = 'Feedback log';
-var LOG_HEADERS = ['#', 'Date Received', 'Source (form, doc, call, email)', 'From', 'Credit or section',
-                   'Feedback (short summary)', 'Decision', 'Why', 'Changed in version', 'Owner', 'Done?',
-                   'Name', 'Email', 'Organization', 'OK to show publicly?', 'Approved to show'];
-var COL = {}; LOG_HEADERS.forEach(function (h, i) { COL[h] = i + 1; });
+var FORM_HEADERS = ['#', 'Date Received', 'Source', 'From', 'Credit or section', 'Feedback',
+                    'Name', 'Email', 'Organization', 'OK to show publicly?', 'Approved to show', 'Done?'];
 var COMMENTS_CACHE_KEY = 'approved-credit-comments';
 
 function creditComment_(e) {
@@ -42,13 +42,20 @@ function creditComment_(e) {
   lock.waitLock(10000);
   try {
     var sh = logSheet_();
-    var row = nextRow_(sh);
-    var num = nextNumber_(sh);
-    var values = [num, new Date(), 'Website form', name, credit, comment, '', '', '', '', false,
-                  name, email, org, okPublic, false];
-    sh.getRange(row, 1, 1, values.length).setValues([values]);
-    sh.getRange(row, COL['Done?']).insertCheckboxes();
-    sh.getRange(row, COL['Approved to show']).insertCheckboxes();
+    var cols = columns_(sh);
+    var row = nextRow_(sh, cols);
+    var num = nextNumber_(sh, cols);
+    var values = {
+      '#': num, 'Date Received': new Date(), 'Source': 'Website form', 'From': name,
+      'Credit or section': credit, 'Feedback': comment, 'Name': name, 'Email': email,
+      'Organization': org, 'OK to show publicly?': okPublic, 'Approved to show': false, 'Done?': false
+    };
+    FORM_HEADERS.forEach(function (h) {
+      if (!cols[h]) return;
+      var cell = sh.getRange(row, cols[h]);
+      cell.setValue(values[h]);
+      if (values[h] === false) cell.insertCheckboxes();
+    });
   } finally {
     lock.releaseLock();
   }
@@ -75,16 +82,21 @@ function doGet(e) {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(COMMENTS_SHEET);
   var out = [];
   if (sh && sh.getLastRow() > 1) {
-    var rows = sh.getRange(2, 1, sh.getLastRow() - 1, LOG_HEADERS.length).getValues();
+    var cols = columns_(sh);
+    // If a column this needs is missing, show nothing rather than the wrong thing.
+    var ready = ['Date Received', 'Credit or section', 'Feedback', 'Name', 'Organization',
+                 'OK to show publicly?', 'Approved to show'].every(function (h) { return cols[h]; });
+    var rows = ready ? sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues() : [];
     rows.forEach(function (r) {
-      if (r[COL['OK to show publicly?'] - 1] !== 'Yes' || r[COL['Approved to show'] - 1] !== true) return;
-      var d = r[COL['Date Received'] - 1];
+      var get = function (h) { return r[cols[h] - 1]; };
+      if (get('OK to show publicly?') !== 'Yes' || get('Approved to show') !== true) return;
+      var d = get('Date Received');
       out.push({
-        credit: String(r[COL['Credit or section'] - 1]),
-        name: String(r[COL['Name'] - 1]),
-        org: String(r[COL['Organization'] - 1] || ''),
+        credit: String(get('Credit or section')),
+        name: String(get('Name')),
+        org: String(get('Organization') || ''),
         date: d instanceof Date ? Utilities.formatDate(d, 'UTC', 'yyyy-MM-dd') : '',
-        comment: String(r[COL['Feedback (short summary)'] - 1]).replace(/^'/, '')
+        comment: String(get('Feedback')).replace(/^'/, '')
       });
     });
   }
@@ -96,31 +108,43 @@ function doGet(e) {
 function logSheet_() {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(COMMENTS_SHEET);
   if (!sh) throw new Error('No "' + COMMENTS_SHEET + '" tab');
-  // Add the extra headers if they are missing; never touch existing ones.
-  for (var i = 0; i < LOG_HEADERS.length; i++) {
-    var cell = sh.getRange(1, i + 1);
-    if (!cell.getValue()) cell.setValue(LOG_HEADERS[i]).setFontWeight('bold');
-  }
+  // Add any missing form column after the last one, so no answer is lost.
+  var cols = columns_(sh);
+  FORM_HEADERS.forEach(function (h) {
+    if (!cols[h]) sh.getRange(1, sh.getLastColumn() + 1).setValue(h).setFontWeight('bold');
+  });
   return sh;
+}
+
+// Header text -> column number. "Source (form, doc, call)" counts as "Source".
+function columns_(sh) {
+  var cols = {};
+  sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].forEach(function (h, i) {
+    h = String(h).replace(/\s*\(.*\)\s*$/, '').trim();
+    if (h && !cols[h]) cols[h] = i + 1;
+  });
+  return cols;
 }
 
 // First row whose "From" and "Feedback" cells are both empty (the log has
 // pre-filled empty rows with checkboxes), or the row after the last one.
-function nextRow_(sh) {
+function nextRow_(sh, cols) {
   var last = sh.getLastRow();
   if (last < 2) return 2;
-  var vals = sh.getRange(2, COL['From'], last - 1, 3).getValues();
-  for (var i = 0; i < vals.length; i++) {
-    if (!vals[i][0] && !vals[i][2]) return i + 2;
+  var rows = sh.getRange(2, 1, last - 1, sh.getLastColumn()).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    if (!rows[i][cols['From'] - 1] && !rows[i][cols['Feedback'] - 1]) return i + 2;
   }
   return last + 1;
 }
 
-function nextNumber_(sh) {
+function nextNumber_(sh, cols) {
   var last = sh.getLastRow();
   if (last < 2) return 1;
-  var nums = sh.getRange(2, 1, last - 1, 1).getValues();
   var max = 0;
-  nums.forEach(function (r) { var n = Number(r[0]); if (n > max) max = n; });
+  sh.getRange(2, cols['#'], last - 1, 1).getValues().forEach(function (r) {
+    var n = Number(r[0]);
+    if (n > max) max = n;
+  });
   return max + 1;
 }
